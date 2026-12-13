@@ -8,6 +8,7 @@
 .classpath
 .project
 .idea/
+.vscode/
 
-# Maven wrapper metadata
-.mvn/wrapper/
+# Logs
+*.log

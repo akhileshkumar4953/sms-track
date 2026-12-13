@@ -82,75 +82,69 @@ pipeline {
         // 3. BUILD SPRING BOOT BACKEND
         // ==========================================
 
-        stage('Build Backend') {
-            steps {
-                dir('sms-track') {
-                    bat '''
-                        echo ========================================
-                        echo BUILDING SPRING BOOT BACKEND
-                        echo ========================================
+stage('Build Backend') {
+    steps {
+        dir('sms-track') {
+            bat '''
+                echo BUILDING SPRING BOOT BACKEND
 
-                        java -version
-                        mvn -version
+                java -version
+                call mvn -version
 
-                        mvn clean package -DskipTests
+                call mvn clean package -DskipTests
 
-                        if errorlevel 1 (
-                            echo BACKEND BUILD FAILED
-                            exit /b 1
-                        )
+                if errorlevel 1 (
+                    echo BACKEND BUILD FAILED
+                    exit /b 1
+                )
 
-                        if not exist target\\learning-track-0.0.1-SNAPSHOT.jar (
-                            echo ERROR: Executable JAR not found
-                            exit /b 1
-                        )
+                if not exist target\\learning-track-0.0.1-SNAPSHOT.jar (
+                    echo ERROR: Backend JAR not found
+                    exit /b 1
+                )
 
-                        echo.
-                        echo BACKEND BUILD SUCCESSFUL
-                    '''
-                }
-            }
+                echo BACKEND BUILD SUCCESSFUL
+            '''
         }
+    }
+}
 
         // ==========================================
         // 4. BUILD ANGULAR FRONTEND
         // ==========================================
 
-        stage('Build Frontend') {
-            steps {
-                dir('sms-track-ui') {
-                    bat '''
-                        echo ========================================
-                        echo BUILDING ANGULAR FRONTEND
-                        echo ========================================
+stage('Build Frontend') {
+    steps {
+        dir('sms-track-ui') {
+            bat '''
+                echo BUILDING ANGULAR FRONTEND
 
-                        node --version
-                        npm --version
+                node --version
+                call npm --version
 
-                        if exist package-lock.json (
-                            npm ci
-                        ) else (
-                            npm install
-                        )
+                if exist package-lock.json (
+                    call npm ci
+                ) else (
+                    call npm install
+                )
 
-                        if errorlevel 1 (
-                            echo NPM INSTALL FAILED
-                            exit /b 1
-                        )
+                if errorlevel 1 (
+                    echo NPM INSTALL FAILED
+                    exit /b 1
+                )
 
-                        npm run build
+                call npm run build
 
-                        if errorlevel 1 (
-                            echo FRONTEND BUILD FAILED
-                            exit /b 1
-                        )
+                if errorlevel 1 (
+                    echo FRONTEND BUILD FAILED
+                    exit /b 1
+                )
 
-                        echo.
-                        echo FRONTEND BUILD SUCCESSFUL
-                    '''
-                }
-            }
+                echo FRONTEND BUILD SUCCESSFUL
+            '''
         }
+    }
+}
 
         // ==========================================
         // 5. CHECK DOCKER

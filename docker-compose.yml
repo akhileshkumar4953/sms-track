@@ -1,0 +1,98 @@
+
+services:
+
+  # ========================================
+  # MYSQL DATABASE
+  # ========================================
+
+  mysql:
+    image: mysql:8.0
+    container_name: sms_track-mysql
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sms_track
+
+    ports:
+      - "3308:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+    networks:
+      - sms-track-network
+
+
+  # ========================================
+  # SPRING BOOT BACKEND
+  # ========================================
+
+  backend:
+    build:
+      context: ./sms-track
+      dockerfile: Dockerfile
+
+    container_name: sms_track-app
+    restart: on-failure
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sms_track
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+    ports:
+      - "8082:8080"
+
+    networks:
+      - sms-track-network
+
+
+  # ========================================
+  # ANGULAR FRONTEND
+  # ========================================
+
+  frontend:
+    build:
+      context: ./sms-track-ui
+      dockerfile: Dockerfile
+
+    container_name: sms_track-frontend
+    restart: always
+
+    depends_on:
+      - backend
+
+    ports:
+      - "4200:80"
+
+    networks:
+      - sms-track-network
+
+
+# ========================================
+# NETWORK CONFIGURATION
+# ========================================
+
+networks:
+  sms-track-network:
+    driver: bridge
+
+
+# ========================================
+# MYSQL PERSISTENT STORAGE
+# ========================================
+
+volumes:
+  mysql_data:

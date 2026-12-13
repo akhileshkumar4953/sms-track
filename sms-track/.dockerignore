@@ -1,0 +1,13 @@
+
+# Git files
+.git/
+
+# IDE files
+.metadata/
+.settings/
+.classpath
+.project
+.idea/
+
+# Maven wrapper metadata
+.mvn/wrapper/
